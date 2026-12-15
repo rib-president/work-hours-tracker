@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useMemo } from 'react';
 import { WorkEntry, MonthlyStats } from '../types';
-import { calculateMonthlyStats, groupEntriesByWeek, formatDate, formatDisplayDate, isWeekend, generateId, getMinutesWithLeave, formatMinutes } from '../utils/calculate';
+import { calculateMonthlyStats, calculateWeeklyProgress, DEFAULT_WEEKLY_GOAL, isValidWeeklyGoal, groupEntriesByWeek, formatDate, formatDisplayDate, isWeekend, generateId, getMinutesWithLeave, formatMinutes } from '../utils/calculate';
 import { WorkEntryForm, WeeklySummary, EntryList, MonthlyOverview } from '../components';
 
 export default function Home() {
@@ -12,6 +12,7 @@ export default function Home() {
   const [selectedMonth, setSelectedMonth] = useState(new Date().getMonth() + 1);
   const [selectedDate, setSelectedDate] = useState<string>('');
   const [selectedEntry, setSelectedEntry] = useState<WorkEntry | null>(null);
+  const [weeklyGoal, setWeeklyGoal] = useState(DEFAULT_WEEKLY_GOAL);
   const [mounted, setMounted] = useState(false);
   
   useEffect(() => {
@@ -31,6 +32,10 @@ export default function Home() {
       } catch {
         console.error('Failed to parse holidays');
       }
+    }
+    const savedGoal = Number(localStorage.getItem('work-weekly-goal'));
+    if (isValidWeeklyGoal(savedGoal)) {
+      setWeeklyGoal(savedGoal);
     }
   }, []);
   
@@ -55,6 +60,11 @@ export default function Home() {
       });
       setSelectedEntry(null);
     }
+  };
+  
+  const handleWeeklyGoalChange = (goalHours: number) => {
+    setWeeklyGoal(goalHours);
+    localStorage.setItem('work-weekly-goal', String(goalHours));
   };
   
   const handleDeleteEntry = (id: string) => {
@@ -86,6 +96,11 @@ export default function Home() {
   const monthlyStats = useMemo(() => 
     calculateMonthlyStats(entries, selectedYear, selectedMonth, holidays),
     [entries, selectedYear, selectedMonth, holidays]
+  );
+  
+  const weeklyProgress = useMemo(() => 
+    calculateWeeklyProgress(entries, selectedYear, selectedMonth, weeklyGoal),
+    [entries, selectedYear, selectedMonth, weeklyGoal]
   );
   
   const weeks = useMemo(() => 
@@ -153,7 +168,12 @@ export default function Home() {
           📊 주 평균 근무시간 체크
         </h1>
         
-        <MonthlyOverview stats={monthlyStats} />
+        <MonthlyOverview
+          stats={monthlyStats}
+          weeklyProgress={weeklyProgress}
+          weeklyGoal={weeklyGoal}
+          onWeeklyGoalChange={handleWeeklyGoalChange}
+        />
         
         <div className="bg-white p-6 rounded-xl shadow-sm mb-6 border border-[#FFD93D]">
           <div className="flex flex-wrap gap-4 items-center justify-between">
