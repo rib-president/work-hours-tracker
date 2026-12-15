@@ -73,13 +73,14 @@ export function WorkEntryForm({ onAddEntry, selectedDate, selectedEntry, setSele
       return;
     }
 
-    const option = LEAVE_OPTIONS.find(o => o.value === leaveType);
-    const currentBreakTime = option?.breakTime || 0;
-    const workedMinutes = calculateMinutes(startTime, endTime, currentBreakTime);
-    if (workedMinutes < 0) {
-      setError('퇴근시간이 출근시간보다 빨라야 합니다');
+    // calculateMinutes는 음수를 0으로 자르므로 시각을 직접 비교한다 (HH:MM은 문자열 순서가 시간 순서)
+    if (endTime <= startTime) {
+      setError('퇴근시간이 출근시간보다 늦어야 합니다');
       return;
     }
+
+    const option = LEAVE_OPTIONS.find(o => o.value === leaveType);
+    const currentBreakTime = option?.breakTime || 0;
 
     const entry: WorkEntry = {
       id: selectedEntry?.id || generateId(),
