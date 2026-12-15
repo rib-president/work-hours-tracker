@@ -1,10 +1,18 @@
-import { WorkEntry, WeeklyStats, MonthlyStats, LeaveType } from '../types';
+import { WorkEntry, WeeklyStats, WeeklyProgress, MonthlyStats, LeaveType } from '../types';
 
 const LEAVE_CREDITS: Record<string, number> = {
   '연차': 8,
   '반차': 4,
   '반반차': 2
 };
+
+export const DEFAULT_WEEKLY_GOAL = 40;
+export const MIN_WEEKLY_GOAL = 1;
+export const MAX_WEEKLY_GOAL = 80;
+
+export function isValidWeeklyGoal(hours: number): boolean {
+  return Number.isInteger(hours) && hours >= MIN_WEEKLY_GOAL && hours <= MAX_WEEKLY_GOAL;
+}
 
 export function getWeekStartEnd(date: Date): { start: Date; end: Date } {
   const day = date.getDay();
@@ -160,6 +168,33 @@ export function groupEntriesByWeek(entries: WorkEntry[], year?: number, month?: 
   });
   
   return weeks.sort((a, b) => a.weekStart.localeCompare(b.weekStart));
+}
+
+// 두 달에 걸친 주는 그 달에 속한 평일만큼만 목표로 잡는다. 휴가와 공휴일은 적립 시간으로 채운 것으로 센다.
+export function calculateWeeklyProgress(
+  entries: WorkEntry[],
+  year: number,
+  month: number,
+  goalHours: number
+): WeeklyProgress[] {
+  const weeks = new Map<string, Date[]>();
+  getBusinessDays(year, month).forEach(day => {
+    const weekKey = formatDate(getWeekStartEnd(day).start);
+    weeks.set(weekKey, [...(weeks.get(weekKey) ?? []), day]);
+  });
+
+  return Array.from(weeks.values(), days => {
+    const dates = new Set(days.map(formatDate));
+    const label = (day: Date) => `${day.getMonth() + 1}/${day.getDate()}`;
+    return {
+      firstDay: label(days[0]),
+      lastDay: label(days[days.length - 1]),
+      earnedMinutes: entries
+        .filter(entry => dates.has(entry.date))
+        .reduce((sum, entry) => sum + getMinutesWithLeave(entry), 0),
+      goalMinutes: Math.round((goalHours * 60 * days.length) / 5)
+    };
+  });
 }
 
 export function calculateMonthlyStats(

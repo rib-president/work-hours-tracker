@@ -18,6 +18,13 @@ export interface WeeklyStats {
   entries: WorkEntry[];
 }
 
+export interface WeeklyProgress {
+  firstDay: string;
+  lastDay: string;
+  earnedMinutes: number;
+  goalMinutes: number;
+}
+
 export interface MonthlyStats {
   month: string;
   year: number;

@@ -1,13 +1,17 @@
 'use client';
 
-import { MonthlyStats } from '../types';
+import { MonthlyStats, WeeklyProgress } from '../types';
 import { formatMinutes } from '../utils/calculate';
+import { WeeklyGoalProgress } from './WeeklyGoalProgress';
 
 interface MonthlyOverviewProps {
   stats: MonthlyStats;
+  weeklyProgress: WeeklyProgress[];
+  weeklyGoal: number;
+  onWeeklyGoalChange: (goalHours: number) => void;
 }
 
-export function MonthlyOverview({ stats }: MonthlyOverviewProps) {
+export function MonthlyOverview({ stats, weeklyProgress, weeklyGoal, onWeeklyGoalChange }: MonthlyOverviewProps) {
   const deficitMinutes = stats.deficitHours * 60;
   const isOver = deficitMinutes < 0;
   const excessMinutes = Math.abs(deficitMinutes);
@@ -73,6 +77,8 @@ export function MonthlyOverview({ stats }: MonthlyOverviewProps) {
           🎉 예상 대비 {formatMinutes(Math.abs(deficitMinutes))} 초과 근무했습니다!
         </div>
       )}
+
+      <WeeklyGoalProgress weeks={weeklyProgress} goalHours={weeklyGoal} onGoalChange={onWeeklyGoalChange} />
     </div>
   );
 }
