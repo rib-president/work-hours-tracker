@@ -62,7 +62,7 @@ export function WeeklyGoalProgress({ weeks, goalHours, onGoalChange }: WeeklyGoa
       <ul className="space-y-3">
         {weeks.map(week => {
           const percent = Math.round((week.earnedMinutes / week.goalMinutes) * 100);
-          const label = `${week.firstDay} ~ ${week.lastDay}`;
+          const label = week.firstDay === week.lastDay ? week.firstDay : `${week.firstDay} ~ ${week.lastDay}`;
           return (
             <li key={week.firstDay} className="bg-[#FFF8DC] p-4 rounded-lg">
               <div className="flex flex-wrap gap-x-4 justify-between mb-2 text-sm font-bold">
