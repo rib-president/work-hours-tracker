@@ -214,7 +214,7 @@ export default function Home() {
           </div>
         </div>
         
-        <WorkEntryForm onAddEntry={handleAddEntry} selectedDate={selectedDate} selectedEntry={selectedEntry} setSelectedEntry={setSelectedEntry} />
+        <WorkEntryForm onAddEntry={handleAddEntry} selectedDate={selectedDate} selectedEntry={selectedEntry} />
         
         {weeks.length > 0 && (
           <div className="mt-6 space-y-4">

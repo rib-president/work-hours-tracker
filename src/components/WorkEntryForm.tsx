@@ -8,7 +8,6 @@ interface WorkEntryFormProps {
   onAddEntry: (entry: WorkEntry, isEdit: boolean) => void;
   selectedDate?: string;
   selectedEntry?: WorkEntry | null;
-  setSelectedEntry?: (entry: WorkEntry | null) => void;
 }
 
 const LEAVE_OPTIONS: { value: LeaveType; label: string; breakTime: number; defaultStart: string; defaultEnd: string }[] = [
@@ -19,7 +18,7 @@ const LEAVE_OPTIONS: { value: LeaveType; label: string; breakTime: number; defau
   { value: '공휴일', label: '공휴일', breakTime: 0, defaultStart: '09:00', defaultEnd: '18:00' },
 ];
 
-export function WorkEntryForm({ onAddEntry, selectedDate, selectedEntry, setSelectedEntry }: WorkEntryFormProps) {
+export function WorkEntryForm({ onAddEntry, selectedDate, selectedEntry }: WorkEntryFormProps) {
   const [date, setDate] = useState('');
   const [startTime, setStartTime] = useState('09:00');
   const [endTime, setEndTime] = useState('18:00');
@@ -93,7 +92,6 @@ export function WorkEntryForm({ onAddEntry, selectedDate, selectedEntry, setSele
     };
 
     onAddEntry(entry, !!selectedEntry);
-    setSelectedEntry?.(entry);
   };
   
   const getWorkedHoursDisplay = () => {
